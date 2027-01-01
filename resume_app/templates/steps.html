@@ -3,3 +3,8 @@
 <span class="{% if loop.index0 == step %}current{% elif loop.index0 < step %}done{% endif %}">{{label}}</span>
 {% endfor %}
 </div>
+
+{% if step >= 2 and item is defined and item.skills is not none %}
+<p><a class="button secondary" href="{{ url_for('job_match', analysis_id=item.id) }}">Match a job description</a>
+{% if step == 2 %} Save any skill changes first.{% endif %}</p>
+{% endif %}

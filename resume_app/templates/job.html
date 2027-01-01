@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Job description match | Resume Intelligence{% endblock %}
+{% block content %}
+<p class="eyebrow">CAREER EXPLORATION</p>
+<h1>Resume vs. job description</h1>
+<p>Compare the posting with your last saved skill choices. <a class="text-link" href="{{url_for('skill_review', analysis_id=item.id)}}">Review skill evidence</a></p>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+  <label for="description">Job description</label>
+  <p id="help">Paste up to 12,000 characters. Remove personal or confidential details. The app does not save this text or send it to an AI service.</p>
+  {% if error %}<p class="notice" role="alert">{{error}}</p>{% endif %}
+  <textarea id="description" name="description" aria-describedby="help" rows="7" required maxlength="{{limit}}" placeholder="Example: Build reports in SQL and Python. Power BI is a plus.">{{description}}</textarea>
+  <div class="actions"><button class="button">Compare skills</button>
+  <a class="text-link" href="{{url_for('job_match',analysis_id=item.id)}}">Clear description</a></div>
+</form>
+{% if result %}
+<section class="card section" aria-labelledby="coverage">
+  <h2 id="coverage">Skill coverage</h2>
+  {% if result.total %}
+  <p><strong>{{result.count}} of {{result.total}} ({{result.percent}}%)</strong> distinct identified job skills marked available.</p>
+  <progress aria-label="Available skills among identified mentions" value="{{result.count}}" max="{{result.total}}"></progress>
+  {% else %}<p>No known skills found. Coverage is unavailable. Check the wording or compare manually.</p>{% endif %}
+  <p>Each skill counts once. Only available skills count toward coverage. Mentions may be optional or negated. Unknown requirements may be missed. This is a study aid, not an ATS pass probability or hiring decision.</p>
+</section>
+{% for heading, rows in result.groups.items() if result.total %}
+<section class="section"><h2>{{heading}} ({{rows|length}})</h2>
+{% for row in rows %}
+<article class="card section">
+  <h3>{{row.name}} &middot; {{row.status}}</h3>
+  <p><strong>Job mention</strong></p>
+  <blockquote>{{row.before}}<mark>{{row.mention}}</mark>{{row.after}}</blockquote>
+  {% if row.evidence %}<p><strong>Resume evidence</strong></p><blockquote>{{row.evidence}}</blockquote>{% endif %}
+  <p><strong>Next step</strong> {{row.next}}</p>
+</article>
+{% else %}<p>None in this group.</p>{% endfor %}</section>
+{% endfor %}
+{% endif %}
+<p><a class="button secondary" href="{{url_for('recommendations',analysis_id=item.id)}}">Back to career roles</a></p>
+{% endblock %}
