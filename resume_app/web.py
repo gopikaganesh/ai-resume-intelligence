@@ -10,6 +10,7 @@ from werkzeug.utils import secure_filename
 from . import db
 from .parsing import FIELDS, MAX_FILE_BYTES, ResumeError, extract_text, parse_profile
 from .skills import discover, ALIASES
+from .job_match import compare_job, LIMIT
 from .matching import ROLES, ROLE_BY_NAME, rank_roles, skill_gap, resume_suggestions
 from .reporting import create_pdf, DISCLAIMER
 
@@ -213,6 +214,24 @@ def create_app(config=None):
                 return redirect(url_for("gap", analysis_id=analysis_id))
         ranked = rank_roles(item["profile"], item["skills"])
         return render_template("recommendations.html", item=item, ranked=ranked, roles=sorted(ROLE_BY_NAME))
+
+    @app.route("/analysis/<int:analysis_id>/job", methods=["GET", "POST"])
+    def job_match(analysis_id):
+        item = owned(analysis_id)
+        if item["skills"] is None:
+            return redirect(url_for("review", analysis_id=analysis_id))
+        text, result, error = "", None, None
+        if request.method == "POST":
+            text = request.form.get("description", "").replace("\r\n", "\n")
+            if len(text) > LIMIT:
+                error = f"Shorten the description to {LIMIT:,} characters or fewer."
+                text = ""
+            elif not text.strip():
+                error = "Paste a job description before comparing."
+            else:
+                result = compare_job(text, item["skills"])
+        return render_template("job.html", item=item, result=result, description=text,
+                               limit=LIMIT, error=error), 400 if error else 200
 
     @app.get("/analysis/<int:analysis_id>/gap")
     def gap(analysis_id):
