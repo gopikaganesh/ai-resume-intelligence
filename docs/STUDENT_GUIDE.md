@@ -381,7 +381,7 @@ Automated tests run using pytest. Synthetic resumes are created directly in test
 | Form CSRF | Wrong token rejected | Passed |
 | Identity fields excluded | Name/email changes don't change model result | Passed |
 
-**Recorded test suite:** 19 passed. A dependency deprecation warning was observed in the test runner; it did not fail the tests.
+**Recorded test suite:** 24 tests passed on Windows with Python 3.10, including five job comparison cases. The automated tests use synthetic data and a Flask test client.
 
 **Synthetic ML/NLP sanity checks:** eight authored example profiles were intentionally constructed around eight roles. All eight expected roles ranked first and appeared in the top three (8/8). This verifies that the implementation behaves as designed for these examples. Because the examples and dataset were curated together, this is not a statistically meaningful held-out accuracy result.
 
@@ -394,6 +394,20 @@ To reproduce:
 ```
 
 For a future evaluation, collect consented, anonymised and independently labelled resumes with multiple appropriate roles; split before tuning; compare against a skill-only baseline; report top-k recall, precision or ranking metrics and limitations. Evaluate parser accuracy field by field and inferred skill precision by human review. Assess errors across diverse resume formats and backgrounds. Do not report the synthetic sanity-check percentage as real-world accuracy.
+
+### 14A. Resume vs. job description
+
+After saving your skill review, choose **Match a job description** on the skills, career roles or report page. Paste a public posting without personal information and select **Compare skills**. The comparison is optional and does not change the original six-step workflow.
+
+Coverage is the percentage of distinct recognized job skills marked available in your saved review. A posting that mentions Python, MySQL and Docker has three recognized skills, because MySQL maps to SQL. If Python and SQL are available and Docker is missing, coverage is 2/3 (66.7%). Check the highlighted wording and your resume evidence before deciding what to practise. The app cannot distinguish required, optional and negated mentions reliably. Unknown requirements can be missed. Coverage does not predict an ATS result or a hiring decision.
+
+**Trace a comparison through the code**
+
+- resume_app/templates/steps.html links to the comparison from steps 3 through 6. Save any skill changes before following the link.
+- resume_app/web.py handles GET and POST on /analysis/<id>/job. The owner lookup blocks other sessions. The global CSRF check protects submissions. The route redirects incomplete profiles, rejects blank or oversized descriptions and returns an uncached page. The pasted text stays in the request and response, outside SQLite and session cookies.
+- resume_app/job_match.py searches the entire description with the case-insensitive alias patterns in skills.py and data/skills.json. It takes the first occurrence per canonical skill and up to 65 characters on either side. Different patterns may overlap. Results use saved profile evidence, including user corrections, without inferring additional job skills.
+- resume_app/templates/job.html escapes the job text and highlights each matched alias. Available and needs-improvement entries show their saved evidence. Only available skills count in the numerator. Missing, rejected and unconfirmed items retain separate labels. Practice suggestions come from data/roadmap.json or a basic exercise. No known skills means no percentage.
+- tests/test_system.py checks deduplication, unknown terms, long lines, status handling, navigation, escaping, CSRF, owner isolation, blank and oversized input and a complete comparison. Run python -m pytest -q to repeat the checks.
 
 ### 15. Extending the project
 
