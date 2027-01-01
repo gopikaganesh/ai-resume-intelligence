@@ -32,7 +32,8 @@ def _local_secret(instance_path):
 def create_app(config=None):
     app = Flask(__name__, instance_relative_config=True)
     os.makedirs(app.instance_path, mode=0o700, exist_ok=True)
-    app.config.update(SECRET_KEY=os.environ.get("RESUME_SECRET_KEY") or _local_secret(app.instance_path),
+    app.config.update(RESUME_DEMO=os.environ.get("RESUME_DEMO") == "1",
+                      SECRET_KEY=os.environ.get("RESUME_SECRET_KEY") or _local_secret(app.instance_path),
                       DATABASE=str(Path(app.instance_path) / "resume.sqlite3"),
                       MAX_CONTENT_LENGTH=MAX_FILE_BYTES + 512 * 1024,
                       MAX_FORM_MEMORY_SIZE=256*1024, SESSION_COOKIE_HTTPONLY=True,
