@@ -201,3 +201,50 @@ def test_rank_no_identifiers_enter_model():
     roles_a = rank_roles({"name":"A", "email":"example@example.invalid"}, [])
     roles_b = rank_roles({"name":"Different", "email":"other@example.invalid"}, [])
     assert roles_a == roles_b
+
+
+def test_job_aliases_and_review_states():
+    from resume_app.job_match import compare_job
+    skills = [{"name": name, "status": state, "evidence": name + " proof"} for name, state in
+              [("SQL", "available"), ("Excel", "needs_improvement"),
+               ("Java", "rejected"), ("Python", "unconfirmed")]]
+    result = compare_job("MySQL SQL spreadsheet Java Python Docker", skills)
+    assert (result["count"], result["total"], result["percent"]) == (1, 5, 20)
+    groups = result["groups"]
+    assert groups["Confirmed matches"][0]["mention"] == "MySQL"
+    assert groups["Needs improvement"][0]["evidence"] == "Excel proof"
+    gaps = groups["Missing or not confirmed"]
+    assert {g["status"] for g in gaps} == {"missing", "unconfirmed", "rejected"}
+    assert all(not g["evidence"] and g["next"] for g in gaps)
+    assert compare_job("ZorbSQL", skills)["percent"] is None
+    assert compare_job("x" * 700 + " SQL", skills)["count"] == 1
+
+
+def test_job_route(client, app):
+    review, report = complete_analysis(client)
+    job = review.replace("/review", "/job")
+    for page in ("skills", "recommendations", "report"):
+        assert job.encode() in client.get(report.replace("report", page)).data
+    assert client.get(job).status_code == 200
+    assert client.post(job, data={"description": "SQL"}).status_code == 400
+    result = post(client, job, {"description": "<script>test</script> PostgreSQL and Docker"})
+    assert result.status_code == 200 and b"1 of 2 (50.0%)" in result.data
+    assert b"Resume evidence" in result.data and b"Python, SQL, Excel" in result.data
+    assert b"&lt;script&gt;" in result.data and b"<script>" not in result.data
+    assert b"Docker &middot; missing" in result.data and b"<mark>PostgreSQL</mark>" in result.data
+    assert result.headers["Cache-Control"] == "no-store"
+    assert b"PostgreSQL" not in client.get(job).data
+    assert b"No known skills" in post(client, job, {"description": "Zorbium"}).data
+    other = app.test_client()
+    other.get("/")
+    assert other.get(job).status_code == 404
+    assert post(other, job, {"description": "SQL"}).status_code == 404
+
+
+@pytest.mark.parametrize("text", ["", "   ", "x" * 12001])
+def test_job_invalid_input(client, text):
+    review = upload(client).headers["Location"]
+    job = review.replace("/review", "/job")
+    assert client.get(job).headers["Location"] == review
+    post(client, review, {"skills": "Python"})
+    assert post(client, job, {"description": text}).status_code == 400
