@@ -1,0 +1,13 @@
+[
+ {"skill":"Web development","pattern":"(?:built|build|developed|develop|created|create|designed|design|implemented|implement).{0,75}(?:website|web app|web application|web portal|landing page)","reason":"Building a web interface may demonstrate web development."},
+ {"skill":"Database design","pattern":"(?:designed|created|modeled|modelled|built).{0,60}(?:database|tables|schema)","reason":"Creating a database or its structure may demonstrate database design."},
+ {"skill":"Data visualization","pattern":"(?:created|built|prepared|visualized|visualised).{0,60}(?:reports|graphs|dashboards|charts)","reason":"Producing visual reports may demonstrate data visualization."},
+ {"skill":"Data preprocessing","pattern":"(?:cleaned|transformed|processed|standardized|standardised).{0,65}(?:data|dataset|records)","reason":"Preparing data for analysis may demonstrate preprocessing."},
+ {"skill":"Teamwork","pattern":"(?:collaborated|worked|partnered|coordinated).{0,60}(?:team|classmates|developers|colleagues)","reason":"Working with others may demonstrate teamwork."},
+ {"skill":"Communication","pattern":"(?:presented|explained|reported|demonstrated).{0,65}(?:findings|results|stakeholders|audience|project)","reason":"Explaining work or findings may demonstrate communication."},
+ {"skill":"Project management","pattern":"(?:planned|managed|coordinated|tracked).{0,65}(?:project|timeline|sprint|deliverables|tasks)","reason":"Coordinating project work may demonstrate project management."},
+ {"skill":"Problem solving","pattern":"(?:resolved|debugged|fixed|diagnosed|optimized|optimised).{0,65}(?:issues|defects|bugs|errors|performance|problem)","reason":"Resolving a concrete problem may demonstrate problem solving."},
+ {"skill":"Testing","pattern":"(?:verified|validated|checked|tested).{0,65}(?:features|application|code|functionality|results)","reason":"Verifying an implementation may demonstrate testing."},
+ {"skill":"Prototyping","pattern":"(?:made|created|designed|built).{0,65}(?:mockup|prototype|wireframes)","reason":"Creating a prototype or mockup may demonstrate prototyping."},
+ {"skill":"Requirements analysis","pattern":"(?:gathered|documented|analysed|analyzed|elicited).{0,65}(?:client needs|user needs|requirements|stakeholder needs)","reason":"Investigating user or business needs may demonstrate requirements analysis."}
+]

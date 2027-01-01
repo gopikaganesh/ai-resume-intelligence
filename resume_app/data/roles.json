@@ -1,0 +1,14 @@
+[
+ {"name":"Data Analyst","description":"Clean, analyse and visualise data to support business decisions.","skills":{"Excel":3,"SQL":3,"Python":2,"Statistics":3,"Data visualization":3,"Power BI":2,"Communication":1}},
+ {"name":"Business Analyst","description":"Translate business needs into requirements, process improvements and measurable outcomes.","skills":{"Requirements analysis":3,"Excel":2,"SQL":2,"Data visualization":2,"Communication":3,"Problem solving":2,"Project management":2}},
+ {"name":"Frontend Developer","description":"Build accessible, responsive and interactive web interfaces.","skills":{"HTML":3,"CSS":3,"JavaScript":3,"React":2,"Git":2,"Web development":3,"Testing":1}},
+ {"name":"Backend Developer","description":"Build APIs, databases and reliable server-side application logic.","skills":{"Python":3,"SQL":3,"REST APIs":3,"Git":2,"Flask":2,"Database design":2,"Testing":2}},
+ {"name":"Full Stack Developer","description":"Develop usable interfaces and backend services end to end.","skills":{"HTML":2,"CSS":2,"JavaScript":3,"React":2,"Python":2,"SQL":3,"REST APIs":3,"Git":2,"Web development":3}},
+ {"name":"Machine Learning Engineer","description":"Train, evaluate and deploy machine-learning solutions responsibly.","skills":{"Python":3,"Machine learning":3,"Statistics":3,"scikit-learn":3,"Data preprocessing":3,"Model evaluation":3,"Git":2,"REST APIs":1}},
+ {"name":"Data Engineer","description":"Design reliable data pipelines, tables and transformations.","skills":{"Python":3,"SQL":3,"Data preprocessing":3,"ETL":3,"Database design":2,"Git":2,"Cloud computing":1}},
+ {"name":"Digital Marketing Analyst","description":"Measure digital campaigns and improve marketing effectiveness.","skills":{"Digital marketing":3,"Google Analytics":3,"Excel":2,"Data visualization":2,"SQL":1,"A/B testing":3,"Communication":2}},
+ {"name":"Software QA Engineer","description":"Design and execute tests, document defects and improve software quality.","skills":{"Testing":3,"Test automation":3,"Python":2,"Git":2,"SQL":1,"Problem solving":2,"Communication":2}},
+ {"name":"UI/UX Designer","description":"Research user needs and create clear, usable digital experiences.","skills":{"Figma":3,"User research":3,"Prototyping":3,"UI design":3,"Communication":2,"HTML":1,"CSS":1}},
+ {"name":"Cybersecurity Analyst","description":"Monitor, investigate and reduce security risks in digital systems.","skills":{"Networking":3,"Linux":3,"Cybersecurity":3,"Python":2,"Risk assessment":2,"Communication":1}},
+ {"name":"Project Coordinator","description":"Coordinate tasks, timelines and stakeholder communication.","skills":{"Project management":3,"Communication":3,"Teamwork":3,"Excel":2,"Requirements analysis":2,"Problem solving":2}}
+]
