@@ -1,0 +1,10 @@
+Data Analyst                 | predicted Data Analyst                 | top three: True
+Frontend Developer           | predicted Frontend Developer           | top three: True
+Backend Developer            | predicted Backend Developer            | top three: True
+Machine Learning Engineer    | predicted Machine Learning Engineer    | top three: True
+Digital Marketing Analyst    | predicted Digital Marketing Analyst    | top three: True
+UI/UX Designer               | predicted UI/UX Designer               | top three: True
+Software QA Engineer         | predicted Software QA Engineer         | top three: True
+Data Engineer                | predicted Data Engineer                | top three: True
+Top-1 sanity checks: 8/8; Top-3: 8/8
+These cases were designed around the same curated dataset; never interpret this as generalization accuracy.
