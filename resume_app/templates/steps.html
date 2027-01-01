@@ -1,0 +1,5 @@
+<div class="steps" aria-label="Analysis workflow">
+{% for label in ['1 Upload','2 Profile','3 Skills','4 Roles','5 Roadmap','6 Report'] %}
+<span class="{% if loop.index0 == step %}current{% elif loop.index0 < step %}done{% endif %}">{{label}}</span>
+{% endfor %}
+</div>

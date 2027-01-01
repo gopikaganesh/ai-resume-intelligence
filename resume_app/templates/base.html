@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}AI Resume Intelligence{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
+<body><header class="top"><div class="nav"><a class="brand" href="{{url_for('dashboard')}}"><span class="logo">RI</span><span>Resume<br><strong>Intelligence</strong></span></a><nav><a href="{{url_for('dashboard')}}">Dashboard</a>{% if display_name %}<span class="user">{{display_name}}</span><form method="post" action="{{url_for('logout')}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="text-button">Sign out</button></form>{% else %}<a href="{{url_for('login')}}">Sign in</a><a class="nav-cta" href="{{url_for('register')}}">Create account</a>{% endif %}</nav></div></header>
+<main class="wrap">{% for message in get_flashed_messages() %}<div class="notice" role="alert">{{message}}</div>{% endfor %}{% block content %}{% endblock %}</main>
+<footer class="wrap footer">AI Resume Intelligence · Student career guidance · Not a hiring assessment</footer></body></html>
