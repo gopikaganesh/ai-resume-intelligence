@@ -4,6 +4,14 @@ A Python web application for students and job seekers to understand their resume
 
 **Educational guidance only:** this is not an employer screening or hiring system. Suitability scores are similarity indicators, not probabilities of receiving a job.
 
+## Resume vs. job description
+
+After saving your skill review, choose **Match a job description** on the skills, career roles or report page. Paste a public posting without personal information and select **Compare skills**. The comparison is optional and does not change the original six-step workflow.
+
+Coverage is the percentage of distinct recognized job skills marked available in your saved review. A posting that mentions Python, MySQL and Docker has three recognized skills, because MySQL maps to SQL. If Python and SQL are available and Docker is missing, coverage is 2/3 (66.7%). Check the highlighted wording and your resume evidence before deciding what to practise. The app cannot distinguish required, optional and negated mentions reliably. Unknown requirements can be missed. Coverage does not predict an ATS result or a hiring decision.
+
+The server compares up to 12,000 characters without storing the posting or calling an external model. See resume_app/job_match.py and the student guide for the implementation.
+
 ## Run it in 5 minutes (Windows)
 
 Install Python 3.11 or 3.12. Open PowerShell in this project folder.
