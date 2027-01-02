@@ -1,10 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}AI Resume Intelligence{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
-<body><header class="top"><div class="nav"><a class="brand" href="{{url_for('dashboard')}}"><span class="logo">RI</span><span>Resume<br><strong>Intelligence</strong></span></a><nav><a href="{{url_for('dashboard')}}">Dashboard</a>{% if display_name %}<span class="user">{{display_name}}</span><form method="post" action="{{url_for('logout')}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="text-button">Sign out</button></form>{% else %}<a href="{{url_for('login')}}">Sign in</a><a class="nav-cta" href="{{url_for('register')}}">Create account</a>{% endif %}</nav></div></header>
+<title>{% block title %}AI Resume Intelligence{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"><script defer src="{{url_for('static',filename='fresh.js')}}"></script></head>
+<body><header class="top"><div class="nav"><a class="brand" href="{{url_for('dashboard')}}"><span class="logo">RI</span><span>Resume<br><strong>Intelligence</strong></span></a><nav>
+{% if item is defined %}
+<form method="post" action="{{url_for('start_over')}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="text-button">Start over</button></form>
+{% elif request.endpoint == 'dashboard' %}<a href="#how">How it works</a>
+{% else %}<a href="/">Home</a>{% endif %}
+{% if display_name %}<form method="post" action="{{url_for('logout')}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="text-button">Sign out</button></form>{% endif %}
+</nav></div></header>
 <main class="wrap">
-{% if config.RESUME_DEMO %}
-<div class="notice" role="note"><strong>Public demo only.</strong> Use fictional resumes and throwaway credentials only. Never enter personal information. Accounts and reports may reset at any time. This app is not for production use.</div>
-{% endif %}
 {% for message in get_flashed_messages() %}<div class="notice" role="alert">{{message}}</div>{% endfor %}{% block content %}{% endblock %}</main>
 <footer class="wrap footer">AI Resume Intelligence · Student career guidance · Not a hiring assessment</footer></body></html>

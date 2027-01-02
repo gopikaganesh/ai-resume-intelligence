@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}AI Resume Intelligence | Free resume analysis{% endblock %}
+{% block content %}
+<section class="intro">
+  <div>
+    <p class="eyebrow">AI RESUME ANALYSIS</p>
+    <h1>See where your<br>skills <em>take you.</em></h1>
+    <p class="lead">Find roles that fit your experience, compare a job description and download a personal career report.</p>
+    <span class="promise">Free &nbsp; &middot; &nbsp; No sign-up required</span>
+  </div>
+  <div class="card uploader">{% include "resume_form.html" %}</div>
+</section>
+<section id="how">
+  <h2>How it works</h2>
+  <ol class="path">
+    <li><h3>Review your resume</h3>Check the extracted details and confirm which skills your experience supports.</li>
+    <li><h3>Compare your skills</h3>Explore suggested roles or paste a job description to see matches and gaps.</li>
+    <li><h3>Get your PDF</h3>Choose a role and download your report with a learning plan and resume tips.</li>
+  </ol>
+</section>
+{% endblock %}

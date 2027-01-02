@@ -1,0 +1,11 @@
+<form action="{{url_for('upload')}}" method="post" enctype="multipart/form-data" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+  <div class="filepick">
+    <svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 22V4M9 11l7-7 7 7M4 19v7q0 2 2 2h20q2 0 2-2v-7"/></svg>
+    <label for="resume">Choose your resume</label>
+    <small id="limits">Text PDF or DOCX &middot; Up to 8 MB</small>
+    <input id="resume" name="resume" type="file" accept=".pdf,.docx" required aria-describedby="limits privacy">
+  </div>
+  <button class="button submit-resume">Analyze my resume &rarr;</button>
+  <p class="micro" id="privacy">{% if config.RESUME_DEMO %}Use a sample resume without personal information. Demo data may reset.{% else %}Only upload a resume you have permission to analyze.{% endif %}</p>
+</form>
