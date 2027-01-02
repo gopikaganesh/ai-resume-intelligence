@@ -47,6 +47,11 @@ def create_app(config=None):
 
     @app.before_request
     def protect():
+        if app.config["RESUME_DEMO"]:
+            if not session.get("owner", "").startswith("guest:"):
+                session.clear()
+            if request.endpoint in {"register", "login", "account"}:
+                return redirect(url_for("dashboard"), code=303)
         if "owner" not in session:
             session["owner"] = "guest:" + secrets.token_hex(24)
         if "csrf" not in session:
@@ -68,6 +73,8 @@ def create_app(config=None):
         return {"csrf_token": session.get("csrf"), "display_name": session.get("display_name"), "disclaimer": DISCLAIMER}
 
     def owned(analysis_id):
+        if app.config["RESUME_DEMO"] and session.get("current") != analysis_id:
+            abort(404)
         row = db.get_db().execute("SELECT * FROM analyses WHERE id = ? AND owner = ?", (analysis_id, session["owner"])).fetchone()
         if row is None:
             abort(404)
@@ -87,6 +94,7 @@ def create_app(config=None):
         conn.commit()
 
     def log_in(user):
+        current = session.get("current")
         # Claim only records belonging to this browser's guest session.
         if session["owner"].startswith("guest:"):
             conn = db.get_db()
@@ -94,12 +102,31 @@ def create_app(config=None):
             conn.commit()
         session.clear()
         session["owner"] = f"user:{user['id']}"
+        session["current"] = current
         session["display_name"] = user["display_name"]
         session["csrf"] = secrets.token_hex(32)
 
     @app.route("/")
     def dashboard():
-        records = db.get_db().execute("SELECT id, filename, created_at, skills_json IS NOT NULL AS reviewed, target_role FROM analyses WHERE owner = ? ORDER BY id DESC", (session["owner"],)).fetchall()
+        return render_template("home.html")
+
+    @app.post("/start-over")
+    def start_over():
+        if session["owner"].startswith("guest:"):
+            conn = db.get_db()
+            conn.execute("DELETE FROM analyses WHERE owner = ?", (session["owner"],))
+            conn.commit()
+            session.clear()
+        else:
+            session.pop("current", None)
+            session["csrf"] = secrets.token_hex(32)
+        return redirect(url_for("dashboard"), code=303)
+
+    @app.get("/account")
+    def account():
+        if app.config["RESUME_DEMO"] or not session.get("display_name"):
+            return redirect(url_for("dashboard"))
+        records = db.get_db().execute("SELECT id, filename, created_at, skills_json IS NOT NULL AS reviewed, target_role FROM analyses WHERE owner = ? ORDER BY created_at DESC, rowid DESC", (session["owner"],)).fetchall()
         return render_template("dashboard.html", records=records)
 
     @app.route("/register", methods=["GET", "POST"])
@@ -155,10 +182,18 @@ def create_app(config=None):
                     raw_text = extract_text(filename, file.stream.read(MAX_FILE_BYTES + 1))
                     profile = parse_profile(raw_text)
                     conn = db.get_db()
-                    cur = conn.execute("INSERT INTO analyses(owner, filename, file_type, raw_text, profile_json) VALUES(?,?,?,?,?)",
-                                       (session["owner"], filename, Path(filename).suffix.lower(), raw_text, json.dumps(profile)))
+                    # Random IDs avoid reusing stale URLs after deletion or a storage reset.
+                    analysis_id = secrets.randbits(62) + 1
+                    conn.execute("INSERT INTO analyses(id, owner, filename, file_type, raw_text, profile_json) VALUES(?,?,?,?,?,?)",
+                                       (analysis_id, session["owner"], filename, Path(filename).suffix.lower(), raw_text, json.dumps(profile)))
+                    # Replace only this guest's data, atomically with the successful insert.
+                    if session["owner"].startswith("guest:"):
+                        conn.execute("DELETE FROM analyses WHERE owner = ? AND id <> ?",
+                                     (session["owner"], analysis_id))
                     conn.commit()
-                    return redirect(url_for("review", analysis_id=cur.lastrowid))
+                    session["current"] = analysis_id
+                    session["csrf"] = secrets.token_hex(32)
+                    return redirect(url_for("review", analysis_id=analysis_id))
                 except ResumeError as exc:
                     flash(str(exc))
         return render_template("upload.html")
@@ -259,7 +294,7 @@ def create_app(config=None):
             return redirect(url_for("recommendations", analysis_id=analysis_id))
         ranked, gap_data, suggestions = report_data(item)
         pdf = create_pdf(item["profile"], item["skills"], ranked, gap_data, suggestions)
-        return send_file(pdf, mimetype="application/pdf", as_attachment=True, download_name="career-guidance-report.pdf")
+        return send_file(pdf, mimetype="application/pdf", as_attachment=True, download_name=f"career-guidance-{analysis_id}.pdf")
 
     @app.post("/analysis/<int:analysis_id>/delete")
     def delete(analysis_id):
@@ -277,6 +312,6 @@ def create_app(config=None):
     @app.errorhandler(400)
     @app.errorhandler(404)
     def bad_request(error):
-        return render_template("error.html", message="This page is unavailable or the form has expired. Return to the dashboard and try again."), error.code
+        return render_template("error.html", message="This page is unavailable or the form has expired. Return home and try again."), error.code
 
     return app
