@@ -1,5 +1,7 @@
 # AI Resume Intelligence
 ## Student Implementation Guide and Project Report
+Hosted mode (RESUME_DEMO=1) is guest-only. Login, registration and account history are available only in local academic mode. SQLite stores extracted resume text and results. Closing a tab does not erase them. Use Start over to remove the current guest analysis. A successful replacement upload also removes the previous guest analysis. Hosting storage can reset.
+
 
 **Project type:** Final-year academic prototype  
 **Implementation:** Python, Flask, SQLite, NLP and scikit-learn  
@@ -78,7 +80,7 @@ Flask controller (web.py) --------> SQLite (db.py)
 
 | Screen | What the student does | Result |
 |---|---|---|
-| Dashboard | Start or reopen an analysis | Owner's saved records |
+| Home | Choose a sample PDF or DOCX directly | Guest analysis without a history list |
 | Login/registration | Create or access an account; or continue as guest | Authenticated or guest session |
 | Resume upload | Select a PDF or DOCX | Validated text extraction |
 | Review profile | Correct the name, contact details, and labelled sections | Reviewed structured profile |
@@ -265,9 +267,10 @@ ReportLab creates the PDF in memory. The browser receives an attachment response
 |---|---|
 | base.html | Shared HTML shell, navigation, CSS link and messages. Every page extends it. |
 | steps.html | Reusable six-step progress navigation shown across analysis pages. |
-| dashboard.html | Introductory dashboard plus saved owner records and delete control. |
+| dashboard.html | Optional signed-in local archive at /account. |
 | auth.html | Shared registration and sign-in form. |
-| upload.html | File selection and size/format instructions. |
+| home.html and upload.html | Both include resume_form.html for direct upload. |
+| static/fresh.js | Return home when browser history restores a prior page. |
 | review.html | Editable structured profile and original extracted text. |
 | skills.html | Skill evidence cards and status controls. |
 | recommendations.html | Role cards, suitability scores, explanations and target-role selector. |
@@ -304,16 +307,24 @@ SQLite is a lightweight relational database. No separate database server is need
 ```text
 User 1 --------< Analysis 1
        --------< Analysis 2
-Guest session -< Analysis 3
+Guest session -- one current analysis
 ```
 
 The owner field is a string with a user ID or a unique guest identifier. Each query for an analysis includes both its ID and owner, preventing another session from opening the record simply by guessing an ID. Registering or signing in claims only the analyses belonging to the current guest browser session. Logging out clears the session. Guest data cannot be reopened from a different browser session unless previously claimed by an account.
+
+**One guest resume at a time**
+
+The application inserts the new analysis and removes older rows for the same guest in a single transaction after successful parsing. A failed file does not replace a valid analysis. Each upload has a new random ID and form token. The application checks ownership on every analysis request and also checks the current session ID for the analysis in hosted demo mode. The new profile starts without reviewed skills or a selected role. The job comparison is computed per submission. The report and its PDF use the selected analysis only.
+
+Start over clears the guest session and deletes that guest's stored analysis. Registered records remain in the database. Returning home alone hides the results without deleting them. Closing a tab is not a deletion request. Pages use no-store headers and the browser history guard returns restored pages to the home screen. Previously downloaded files remain on the device. Use fictional data and save your report before leaving because hosted storage may reset.
 
 The file is not kept as a binary attachment after parsing. Its extracted text and profile remain in the local database. Candidate skills and selected role are stored as JSON or text; suggested roles and reports are computed when requested. This keeps the prototype simple and reduces duplicate data.
 
 | Method and route | Function |
 |---|---|
-| GET / | Dashboard |
+| GET / | Guest-first upload website |
+| POST /start-over | Reset the current analysis and return home |
+| GET /account | Optional signed-in local archive outside hosted demo mode |
 | GET, POST /register | Register account |
 | GET, POST /login | Sign in |
 | POST /logout | Clear session |
@@ -355,14 +366,14 @@ Open http://127.0.0.1:5000/ in the browser. On Linux/macOS use python3 and .venv
 
 **Five-minute demonstration script**
 
-1. Open the dashboard and explain it supports guest access.
+1. Open the home page. No sign-in is needed.
 2. Upload the fictional example resume. Explain PDF versus DOCX extraction and the importance of editable fields.
 3. Show explicit Python, SQL and Excel evidence. Show an inferred Web development or Teamwork suggestion and explain that it must be confirmed or rejected.
 4. Confirm the skills that are true for the fictional example, continue, and show the role cards.
 5. Choose Data Analyst. Explain one missing or developing skill and its high-priority practice activity.
 6. Explain the score as a weighted formula, not a hiring probability.
-7. Download the PDF and open it. Show the saved analysis on the dashboard.
-8. Sign in or create a test account to show persistence. Delete an unneeded test record.
+7. Download the PDF and check the reviewed profile and plan.
+8. Select Start over and upload a different fictional resume. Check that old links no longer work.
 
 ### 14. Testing methodology and observed results
 
@@ -381,7 +392,7 @@ Automated tests run using pytest. Synthetic resumes are created directly in test
 | Form CSRF | Wrong token rejected | Passed |
 | Identity fields excluded | Name/email changes don't change model result | Passed |
 
-**Recorded test suite:** 24 tests passed on Windows with Python 3.10, including five job comparison cases. The automated tests use synthetic data and a Flask test client.
+**Recorded test suite:** 27 tests passed with Python 3.12 on Linux, including five job comparison cases. The automated tests use synthetic data and a Flask test client.
 
 **Synthetic ML/NLP sanity checks:** eight authored example profiles were intentionally constructed around eight roles. All eight expected roles ranked first and appeared in the top three (8/8). This verifies that the implementation behaves as designed for these examples. Because the examples and dataset were curated together, this is not a statistically meaningful held-out accuracy result.
 
@@ -431,8 +442,8 @@ Coverage is the percentage of distinct recognized job skills marked available in
 | File has no readable text | Export to a text-based PDF/DOCX; scanned PDF needs OCR first. |
 | Skills missing or inaccurate | Review the extracted profile; improve aliases/rules using real evidence. |
 | Role not shown in top six | Use the full target-role dropdown; if a role is outside this dataset, add a validated role record. |
-| Analysis gone after browser change | Guest data is tied to the original browser session; register before closing it if you want account persistence. |
-| Need to reset local demo | Delete test analyses in dashboard; for complete local reset, stop server and back up then remove instance/ only if you intentionally want to erase all demo accounts and records. |
+| Analysis gone after browser change | Guest data is tied to the original browser session; download the PDF before leaving. |
+| Need to reset local demo | Select Start over to remove the guest analysis; for complete local reset, stop server and back up then remove instance/ only if you intentionally want to erase all demo accounts and records. |
 
 **Viva questions with concise answers**
 
