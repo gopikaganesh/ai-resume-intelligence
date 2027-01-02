@@ -1,5 +1,7 @@
 # AI Resume Intelligence
 
+Hosted mode (RESUME_DEMO=1) is guest-only. Login, registration and account history are available only in local academic mode. SQLite stores extracted resume text and results. Closing a tab does not erase them. Use Start over to remove the current guest analysis. A successful replacement upload also removes the previous guest analysis. Hosting storage can reset.
+
 A Python web application for students and job seekers to understand their resumes, discover transferable skills, explore career roles and learn what to develop next.
 
 **Educational guidance only:** this is not an employer screening or hiring system. Suitability scores are similarity indicators, not probabilities of receiving a job.
@@ -34,13 +36,15 @@ python3 -m venv .venv
 
 ## Try the demo
 
-1. Click **Start a resume analysis**. No account is required; you may register to keep your analyses across browser sessions.
-2. Upload `examples/sample_resume.pdf` or `examples/sample_resume.docx`.
+1. Choose a fictional resume directly on the home page. No account is required.
+2. Select **Analyze my resume** to try the PDF or DOCX in `examples/`.
 3. Correct the extracted information and save your review.
 4. Confirm, reject or mark skills as needing improvement. Inferred skills start unconfirmed.
 5. Explore suggested roles and choose a target role, such as Data Analyst.
 6. View gaps, practice activities and guidance; download the candidate PDF.
-7. Revisit or delete your analysis on the dashboard.
+7. Download the PDF before selecting **Start over**. Returning home hides the analysis. Starting over or completing another upload removes the previous guest analysis. Demo storage may reset.
+
+The public website shows no history. The optional local account routes are `/register`, `/login` and `/account`. Registered records survive starting over in the same database. Hosted demo mode limits access to the current analysis and hides the account archive.
 
 ## Technology
 
