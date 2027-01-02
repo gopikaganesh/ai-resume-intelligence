@@ -153,7 +153,7 @@ def test_full_guest_flow_and_pdf(client):
     assert "Data Analyst" in text
     assert "resume" in text.lower()
     assert "Power BI" in text
-    assert b"sample.docx" in client.get("/").data
+    assert b"sample.docx" not in client.get("/").data
 
 
 def test_pdf_upload_ui(client):
@@ -248,3 +248,70 @@ def test_job_invalid_input(client, text):
     assert client.get(job).headers["Location"] == review
     post(client, review, {"skills": "Python"})
     assert post(client, job, {"description": text}).status_code == 400
+
+
+def test_demo_input_notices(app, client):
+    app.config["RESUME_DEMO"] = True
+    for path in ("/", "/upload"):
+        page = client.get(path).data
+        assert b"Public demo only" not in page
+        assert b"Demo data may reset" in page
+    home = client.get("/").data
+    assert b'name="resume"' in home and b"Dashboard" not in home and b"Sign in" not in home
+    for path in ("/register", "/login", "/account"):
+        assert client.get(path).location == "/"
+
+
+def test_two_guest_resumes_are_independent(app, client):
+    app.config["RESUME_DEMO"] = True
+    first, old_report = complete_analysis(client)
+    old_token = token(client)
+    assert b"Python, SQL, Excel" in post(client, first.replace("/review", "/job"),
+                                         {"description": "Python OldPosting"}).data
+    assert upload(client, "broken.pdf", b"invalid").status_code == 200
+    assert client.get(first).status_code == 200
+    lines = ["Robin Example", "Education", "BSc Computing", "Skills: Linux, Docker",
+             "Projects", "Built GreenBox containers with Docker."]
+    new = upload(client, "new.pdf", pdf_bytes(lines)).headers["Location"]
+    assert new != first and old_token != token(client)
+    for suffix in ("review", "skills", "recommendations", "job", "gap", "report", "report.pdf"):
+        assert client.get(first.replace("review", suffix)).status_code == 404
+    assert client.post(new, data={"csrf_token": old_token}).status_code == 400
+    review = client.get(new)
+    assert b"Robin Example" in review.data and b"GreenBox" in review.data
+    skills = post(client, new, parse_profile("\n".join(lines))).headers["Location"]
+    roles = post(client, skills).headers["Location"]
+    job = new.replace("review", "job")
+    result = post(client, job, {"description": "Docker and Figma"})
+    assert b"1 of 2 (50.0%)" in result.data and b"Linux, Docker" in result.data
+    gap = post(client, roles, {"role": "Data Analyst"}).headers["Location"]
+    report = gap.replace("/gap", "/report")
+    for response in (review, client.get(skills), client.get(roles), result, client.get(gap), client.get(report)):
+        assert response.status_code == 200 and response.headers["Cache-Control"] == "no-store"
+        for stale in (b"Asha Demo", b"asha@example.invalid", b"Python, SQL, Excel", b"OldPosting", b"sample.docx"):
+            assert stale not in response.data
+    pdf = client.get(report + ".pdf")
+    with fitz.open(stream=pdf.data, filetype="pdf") as doc:
+        text = " ".join(page.get_text() for page in doc)
+    assert "Robin Example" in text and "GreenBox" in text
+    assert "Asha Demo" not in text and "Python, SQL, Excel" not in text
+    other = app.test_client()
+    their = upload(other).headers["Location"]
+    assert client.get(their).status_code == 404
+    for path in (new, job, report, report + ".pdf"):
+        assert other.get(path).status_code == 404
+    assert client.post("/start-over").status_code == 400
+    assert post(client, "/start-over").status_code == 303
+    assert client.get(report + ".pdf").status_code == 404
+    assert other.get(their).status_code == 200
+
+
+def test_start_over_preserves_registered_records(app, client):
+    client.get("/")
+    post(client, "/register", {"username": "teststudent", "name": "Demo", "password": "example-pass"})
+    first = upload(client).headers["Location"]
+    second = upload(client).headers["Location"]
+    post(client, "/start-over")
+    assert client.get(first).status_code == client.get(second).status_code == 200
+    assert b"sample.docx" in client.get("/account").data
+    assert b"sample.docx" not in client.get("/").data
